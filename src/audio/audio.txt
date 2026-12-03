@@ -1,0 +1,10 @@
+slozka audio je urcena pro veskerou logiku zpracovani zvuku (kvantizace, dithering, noise shaping)
+obsah:
+    quantizer ... reprezentuje blok kvantizátoru
+    ditherGenerator ... generuje dither šum 
+    noiseShaper ... počítá hodnotu zpětné vazby
+    inputHandeler ... generuje/zpracuje vstupní signál 
+
+    audioPlayer ... řeší přehrávání zvuku
+
+    signalProccesor ... řídí veškerou logiku zpracování signálu celé aplikace
