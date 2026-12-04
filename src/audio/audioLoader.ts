@@ -4,18 +4,18 @@ export interface DecodedAudio {
   name: string;
 }
 
+const MAX_AUDIO_DURATION_SECONDS = 10;
+
 async function decodeBuffer(
   arrayBuffer: ArrayBuffer,
   name: string,
-  maxDurationSec = 10,
 ): Promise<DecodedAudio> {
   const audioCtx = new AudioContext();
   try {
     const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
     const channelData = audioBuffer.getChannelData(0); // první kanál (mono)
-    const maxSamples = Math.min(
-      channelData.length,
-      Math.round(audioBuffer.sampleRate * maxDurationSec),
+    const maxSamples = Math.round(
+      audioBuffer.sampleRate * MAX_AUDIO_DURATION_SECONDS,
     );
 
     return {

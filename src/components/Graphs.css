@@ -1,304 +1,70 @@
-.block-diagram {
-  box-sizing: border-box;
-  margin-bottom: 20px;
-  width: 100%;
-  padding: 16px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background-color: #ffffff;
-}
-
-.block-diagram__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.block-diagram__title {
-  margin: 0;
-  font-size: 18px;
-}
-
-.block-diagram__hint {
-  font-size: 12px;
-  color: #64748b;
-}
-
-.block-diagram__svg {
-  width: 100%;
-  max-width: 760px;
-  height: auto;
-  display: block;
-  margin: 0 auto;
-  font-family: system-ui, -apple-system, sans-serif;
-  user-select: none;
-}
-
-.diagram-clickable {
-  cursor: pointer;
-}
-
-/* Výběrové prvky uvnitř SVG bloků */
-.diagram-select {
-  box-sizing: border-box;
-  width: 100%;
-  height: 22px;
-  padding: 0 4px;
-  font-size: 11px;
-  font-family: inherit;
-  color: #1e293b;
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  border-radius: 4px;
-}
-
-select.diagram-select {
-  cursor: pointer;
-}
-
-.diagram-select:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 0;
-}
-
-.block-diagram__svg.is-dither-active .diagram-select--dither {
-  border-color: #2563eb;
-  color: #1d4ed8;
-  font-weight: 600;
-}
-
-.block-diagram__svg.is-ns-active .diagram-select--ns {
-  border-color: #059669;
-  color: #065f46;
-  font-weight: 600;
-}
-
-/* 1. Hlavní signálová cesta x(n) -> Q -> y(n) */
-.diagram-arrow-main {
-  fill: #1e293b;
-}
-
-.diagram-input-box {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-quantizer-box {
-  fill: #f1f5f9;
-  stroke: #1e293b;
-  stroke-width: 2.2;
-}
-
-.diagram-label-main,
-.diagram-quantizer-title {
-  font-weight: 700;
-  fill: #1e293b;
-}
-
-.diagram-label-main {
-  font-size: 15px;
-}
-
-.diagram-quantizer-title {
-  font-size: 16px;
-}
-
-.diagram-endpoint {
-  fill: #ffffff;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-line-main {
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-sum-cross {
-  stroke: #1e293b;
-  stroke-width: 1.5;
-}
-
-/* 2. Větev ditheru d(n) */
-.diagram-arrow-dither {
-  fill: #cbd5e1;
-}
-
-.diagram-sum-dither {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-dither-box,
-.diagram-dither-line {
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.diagram-dither-box {
-  fill: #f8fafc;
-}
-
-.diagram-dither-text {
-  font-size: 13px;
-  font-weight: 600;
-  fill: #94a3b8;
-}
-
-.block-diagram__svg.is-dither-active .diagram-arrow-dither {
-  fill: #2563eb;
-}
-
-.block-diagram__svg.is-dither-active .diagram-sum-dither,
-.block-diagram__svg.is-dither-active .diagram-dither-box {
-  fill: #eff6ff;
-  stroke: #2563eb;
-}
-
-.block-diagram__svg.is-dither-active .diagram-dither-box,
-.block-diagram__svg.is-dither-active .diagram-dither-line {
-  stroke: #2563eb;
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-dither-active .diagram-dither-text {
-  font-weight: 700;
-  fill: #1d4ed8;
-}
-
-/* 3. Zpětnovazební smyčka Noise Shapingu H(z) */
-.diagram-arrow-ns,
-.diagram-ns-dot {
-  fill: #cbd5e1;
-}
-
-.diagram-sum-ns {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-ns-line,
-.diagram-ns-box {
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.diagram-ns-line {
-  fill: none;
-}
-
-.diagram-ns-sum,
-.diagram-ns-box {
-  fill: #f8fafc;
-}
-
-.diagram-ns-sum,
-.diagram-ns-cross {
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-}
-
-.diagram-ns-minus,
-.diagram-ns-box-text {
-  font-weight: 700;
-  fill: #94a3b8;
-}
-
-.diagram-ns-minus {
-  font-size: 16px;
-}
-
-.diagram-ns-box-text {
-  font-size: 15px;
-}
-
-.diagram-ns-error-label {
-  font-size: 14px;
-  font-weight: 600;
-  fill: #94a3b8;
-}
-
-.block-diagram__svg.is-ns-active .diagram-arrow-ns,
-.block-diagram__svg.is-ns-active .diagram-ns-dot {
-  fill: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-sum-ns,
-.block-diagram__svg.is-ns-active .diagram-ns-sum,
-.block-diagram__svg.is-ns-active .diagram-ns-box {
-  fill: #ecfdf5;
-  stroke: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-line {
-  stroke: #059669;
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-sum,
-.block-diagram__svg.is-ns-active .diagram-ns-box {
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-cross {
-  stroke: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-minus,
-.block-diagram__svg.is-ns-active .diagram-ns-error-label {
-  fill: #047857;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-box-text {
-  fill: #065f46;
-}
-
-/* 4. Ovládací prvky parametrů a přehrávání uvnitř schématu */
-.block-diagram__controls {
+.graphs-section {
   display: grid;
-  gap: 12px;
-  margin-top: 12px;
-  padding-top: 12px;
-  border-top: 1px solid #e5e7eb;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
 }
 
-.block-diagram__row {
+.graphs-section > div {
+  min-width: 0;
+}
+
+.graphs-section__header {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 12px 16px;
-}
-
-.block-diagram__field {
-  display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 
-.block-diagram__file-name {
-  font-size: 14px;
-  color: #475569;
+.graphs-section__title {
+  margin: 0 0 8px;
+  font-size: 1rem;
 }
 
-.block-diagram__btn {
-  padding: 6px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  background-color: #f8fafc;
+.graphs-section__legend {
+  margin: 8px 0;
+  color: #64748b;
+  font-size: 0.875rem;
+}
+
+.graphs-section__legend-toggle {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   cursor: pointer;
 }
 
-.block-diagram__btn:hover {
-  background-color: #e2e8f0;
+.graphs-section__legend-toggle[aria-pressed="false"] {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.graphs-section__legend-toggle:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.graphs-section__legend-item--input {
+  color: #2563eb;
+}
+
+.graphs-section__legend-item--output {
+  color: #dc2626;
+}
+
+.graphs-section__legend-item--error {
+  color: #16a34a;
+}
+
+.graphs-section__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .graphs-section {
+    grid-template-columns: 1fr;
+  }
 }

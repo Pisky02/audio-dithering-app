@@ -13,11 +13,14 @@ export function generateWaveform(
   const w = (2 * Math.PI * frequency) / sampleRate; //uklovy kmitocet
 
   for (let n = 0; n < samples.length; n++) {
-    const s = amplitude * Math.sin(w * n); //vsechny prubehy pouzivaji sinusovou funkci pro generovani vzorku
-    samples[n] =
-      waveformType === "sine"? amplitude * s 
-        : waveformType === "square"? amplitude * (s >= 0 ? 1 : -1) //podle honoty sin se výstup překlápí z 1 na -1
-        : amplitude * (2 / Math.PI) * Math.asin(s);
-  }
+  const sine = Math.sin(w * n);
+
+  samples[n] =
+    waveformType === "sine"
+      ? amplitude * sine
+      : waveformType === "square"
+        ? amplitude * (sine >= 0 ? 1 : -1)
+        : amplitude * (2 / Math.PI) * Math.asin(sine);
+}
   return samples;
 }

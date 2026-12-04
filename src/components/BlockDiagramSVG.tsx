@@ -1,6 +1,7 @@
 import type { DspParameters, SignalType } from "../audio/signalProcessor.ts";
 import type { DitherType } from "../audio/core/ditherGenerator.ts";
 import type { NoiseShapingType } from "../audio/core/noiseShaper.ts";
+import "./BlockDiagramSVG.css";
 
 interface SvgProps {
   signalType: SignalType;

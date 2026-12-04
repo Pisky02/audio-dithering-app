@@ -1,20 +1,19 @@
 .block-diagram {
-  box-sizing: border-box;
-  margin-bottom: 20px;
   width: 100%;
+  margin-bottom: 20px;
   padding: 16px;
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  background-color: #ffffff;
+  background: #fff;
 }
 
 .block-diagram__header {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  margin-bottom: 8px;
 }
 
 .block-diagram__title {
@@ -23,20 +22,17 @@
 }
 
 .block-diagram__hint {
-  font-size: 12px;
   color: #64748b;
+  font-size: 12px;
 }
 
 .block-diagram__svg {
+  display: block;
   width: 100%;
   max-width: 760px;
   height: auto;
-  display: block;
   margin: 0 auto;
-  font-family:
-    system-ui,
-    -apple-system,
-    sans-serif;
+  font-family: system-ui, -apple-system, sans-serif;
   user-select: none;
 }
 
@@ -44,18 +40,17 @@
   cursor: pointer;
 }
 
-/* Výběrové prvky uvnitř SVG bloků */
 .diagram-select {
   box-sizing: border-box;
   width: 100%;
   height: 22px;
   padding: 0 4px;
-  font-size: 11px;
-  font-family: inherit;
-  color: #1e293b;
-  background-color: #ffffff;
   border: 1px solid #cbd5e1;
   border-radius: 4px;
+  background: #fff;
+  color: #1e293b;
+  font: inherit;
+  font-size: 11px;
 }
 
 select.diagram-select {
@@ -64,221 +59,42 @@ select.diagram-select {
 
 .diagram-select:focus {
   outline: 2px solid #2563eb;
-  outline-offset: 0;
 }
 
-.block-diagram__svg.is-dither-active .diagram-select--dither {
-  border-color: #2563eb;
-  color: #1d4ed8;
-  font-weight: 600;
+.block-diagram__controls {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #e5e7eb;
 }
 
-.block-diagram__svg.is-ns-active .diagram-select--ns {
-  border-color: #059669;
-  color: #065f46;
-  font-weight: 600;
+.block-diagram__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
 }
 
-/* 1. Hlavní signálová cesta x(n) -> Q -> y(n) */
-.diagram-arrow-main {
-  fill: #1e293b;
+.block-diagram__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
-.diagram-input-box {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-label-main {
-  font-size: 15px;
-  font-weight: 700;
-  fill: #1e293b;
-}
-
-.diagram-endpoint {
-  fill: #ffffff;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-line-main {
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-sum-cross {
-  stroke: #1e293b;
-  stroke-width: 1.5;
-}
-
-.diagram-quantizer-box {
-  fill: #f1f5f9;
-  stroke: #1e293b;
-  stroke-width: 2.2;
-}
-
-.diagram-quantizer-sub {
-  font-size: 11px;
-  fill: #475569;
-}
-
-.diagram-quantizer-title {
-  font-size: 16px;
-  font-weight: 700;
-  fill: #1e293b;
-}
-
-/* 2. Větev ditheru d(n) */
-.diagram-arrow-dither {
-  fill: #cbd5e1;
-}
-
-.diagram-sum-dither {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-dither-box {
-  fill: #f8fafc;
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.diagram-dither-text {
-  font-size: 13px;
-  font-weight: 600;
-  fill: #94a3b8;
-}
-
-.diagram-dither-line {
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.block-diagram__svg.is-dither-active .diagram-arrow-dither {
-  fill: #2563eb;
-}
-
-.block-diagram__svg.is-dither-active .diagram-sum-dither {
-  fill: #eff6ff;
-  stroke: #2563eb;
-}
-
-.block-diagram__svg.is-dither-active .diagram-dither-box {
-  fill: #eff6ff;
-  stroke: #2563eb;
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-dither-active .diagram-dither-text {
-  font-weight: 700;
-  fill: #1d4ed8;
-}
-
-.block-diagram__svg.is-dither-active .diagram-dither-line {
-  stroke: #2563eb;
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-/* 3. Zpětnovazební smyčka Noise Shapingu H(z) */
-.diagram-arrow-ns,
-.diagram-ns-dot {
-  fill: #cbd5e1;
-}
-
-.diagram-sum-ns {
-  fill: #f8fafc;
-  stroke: #1e293b;
-  stroke-width: 2;
-}
-
-.diagram-ns-line {
-  fill: none;
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
-}
-
-.diagram-ns-minus {
-  font-size: 16px;
-  font-weight: 700;
-  fill: #94a3b8;
-}
-
-.diagram-ns-sum {
-  fill: #f8fafc;
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-}
-
-.diagram-ns-cross {
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-}
-
-.diagram-ns-error-label {
+.block-diagram__file-name {
+  color: #475569;
   font-size: 14px;
-  font-weight: 600;
-  fill: #94a3b8;
 }
 
-.diagram-ns-box {
-  fill: #f8fafc;
-  stroke: #cbd5e1;
-  stroke-width: 1.5;
-  stroke-dasharray: 4 3;
+.block-diagram__btn {
+  padding: 6px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #f8fafc;
+  cursor: pointer;
 }
 
-.diagram-ns-box-text {
-  font-size: 15px;
-  font-weight: 700;
-  fill: #94a3b8;
-}
-
-.block-diagram__svg.is-ns-active .diagram-arrow-ns,
-.block-diagram__svg.is-ns-active .diagram-ns-dot {
-  fill: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-sum-ns {
-  fill: #ecfdf5;
-  stroke: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-line {
-  stroke: #059669;
-  stroke-width: 2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-minus,
-.block-diagram__svg.is-ns-active .diagram-ns-error-label {
-  fill: #047857;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-sum {
-  fill: #ecfdf5;
-  stroke: #059669;
-  stroke-width: 2;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-cross {
-  stroke: #059669;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-box {
-  fill: #ecfdf5;
-  stroke: #059669;
-  stroke-width: 2.2;
-  stroke-dasharray: none;
-}
-
-.block-diagram__svg.is-ns-active .diagram-ns-box-text {
-  fill: #065f46;
+.block-diagram__btn:hover {
+  background: #e2e8f0;
 }
