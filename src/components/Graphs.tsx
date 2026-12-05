@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import "./Graphs.css";
 import type { SignalType } from "../audio/signalProcessor.ts";
 
@@ -17,13 +17,6 @@ interface GraphsProps {
 type TraceKey = "input" | "output" | "error";
 type TraceVisibility = Record<TraceKey, boolean>;
 
-interface TraceVisibilityState {
-  signalType: SignalType;
-  audioSource: Float32Array | null;
-  time: TraceVisibility;
-  spectrum: TraceVisibility;
-}
-
 interface TraceLegendProps {
   labels: Record<TraceKey, string>;
   visible: TraceVisibility;
@@ -38,6 +31,9 @@ const TRACE_COLORS = {
   grid: "#e5e7eb",
   gridText: "#6b7280",
 };
+
+const SPECTRUM_MIN_FREQUENCY = 20;
+const SPECTRUM_MAX_FREQUENCY = 20_000;
 
 const TRACE_ITEMS: { key: TraceKey; className: string }[] = [
   { key: "input", className: "graphs-section__legend-item--input" },
@@ -87,23 +83,15 @@ export function Graphs({
 }: GraphsProps) {
   const timeCanvasRef = useRef<HTMLCanvasElement | null>(null);
   const freqCanvasRef = useRef<HTMLCanvasElement | null>(null);
-  const isAudio = signalType === "example" || signalType === "upload";
-  const audioSource = isAudio ? input : null;
-  const [traceVisibility, setTraceVisibility] = useState<TraceVisibilityState>(() => ({
-    signalType,
-    audioSource,
-    time: getDefaultTimeTraces(signalType),
-    spectrum: getDefaultSpectrumTraces(),
-  }));
-  const hasCurrentSource =
-    traceVisibility.signalType === signalType &&
-    traceVisibility.audioSource === audioSource;
-  const visibleTimeTraces = hasCurrentSource
-    ? traceVisibility.time
-    : getDefaultTimeTraces(signalType);
-  const visibleSpectrumTraces = hasCurrentSource
-    ? traceVisibility.spectrum
-    : getDefaultSpectrumTraces();
+  const defaultTimeTraces = useMemo(
+    () => getDefaultTimeTraces(signalType),
+    [signalType],
+  );
+  const [timeTraceOverride, setTimeTraceOverride] =
+    useState<TraceVisibility | null>(null);
+  const visibleTimeTraces = timeTraceOverride ?? defaultTimeTraces;
+  const [visibleSpectrumTraces, setVisibleSpectrumTraces] =
+    useState<TraceVisibility>(getDefaultSpectrumTraces);
   const isGenerated = signalType !== "example" && signalType !== "upload";
   const samplesToDisplay = isGenerated
     ? Math.min(input.length, Math.ceil((3 * sampleRate) / frequency) + 1)
@@ -149,7 +137,10 @@ export function Graphs({
         const buckets = Math.min(count, width);
         for (let pixel = 0; pixel < buckets; pixel++) {
           const start = Math.floor((pixel * count) / buckets);
-          const end = Math.max(start + 1, Math.floor(((pixel + 1) * count) / buckets));
+          const end = Math.max(
+            start + 1,
+            Math.floor(((pixel + 1) * count) / buckets),
+          );
           let min = Infinity;
           let max = -Infinity;
           for (let i = start; i < end; i++) {
@@ -180,6 +171,20 @@ export function Graphs({
     const height = canvas.height;
     const minDb = -120;
     const maxDb = 0;
+    const bins = inputSpectrum.length;
+    if (bins < 2) return;
+
+    const fftSize = (bins - 1) * 2;
+    const logFrequencyRange =
+      Math.log(SPECTRUM_MAX_FREQUENCY) - Math.log(SPECTRUM_MIN_FREQUENCY);
+    const plotLeft = 42;
+    const plotRight = width - 32;
+    const plotWidth = plotRight - plotLeft;
+    const xForFrequency = (frequency: number) =>
+      plotLeft +
+      ((Math.log(frequency) - Math.log(SPECTRUM_MIN_FREQUENCY)) /
+        logFrequencyRange) *
+        plotWidth;
 
     ctx.clearRect(0, 0, width, height);
 
@@ -187,69 +192,118 @@ export function Graphs({
     ctx.strokeStyle = TRACE_COLORS.grid;
     ctx.fillStyle = TRACE_COLORS.gridText;
     ctx.font = "11px sans-serif";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
+    ctx.lineWidth = 1;
     for (let db = 0; db >= minDb; db -= 20) {
       const y = ((maxDb - db) / (maxDb - minDb)) * height;
       ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(width, y);
+      ctx.moveTo(plotLeft, y);
+      ctx.lineTo(plotRight, y);
       ctx.stroke();
-      ctx.fillText(`${db} dB`, 6, Math.max(12, y - 2));
+      ctx.fillText(`${db} dB`, 6, Math.min(height - 4, Math.max(12, y - 2)));
     }
 
-    const bins = inputSpectrum.length;
-    if (bins < 2) return;
+    const frequencyTicks: {
+      frequency: number;
+      major: boolean;
+      labeled: boolean;
+    }[] = [];
+    for (let decade = 1; decade <= SPECTRUM_MAX_FREQUENCY; decade *= 10) {
+      for (let multiplier = 1; multiplier <= 9; multiplier++) {
+        const tick = decade * multiplier;
+        if (tick >= SPECTRUM_MIN_FREQUENCY && tick <= SPECTRUM_MAX_FREQUENCY) {
+          frequencyTicks.push({
+            frequency: tick,
+            major: multiplier === 1,
+            labeled: multiplier === 1 || multiplier === 2 || multiplier === 5,
+          });
+        }
+      }
+    }
+
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.fillStyle = TRACE_COLORS.gridText;
+    for (const { frequency, major, labeled } of frequencyTicks) {
+      const x = xForFrequency(frequency);
+      ctx.strokeStyle = major ? "#cbd5e1" : TRACE_COLORS.grid;
+      ctx.lineWidth = major ? 1 : 0.6;
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, height);
+      ctx.stroke();
+      if (labeled) {
+        ctx.fillText(
+          frequency >= 1000 ? `${frequency / 1000} kHz` : `${frequency} Hz`,
+          x,
+          height - 2,
+        );
+      }
+    }
 
     const drawSpectrum = (spectrum: Float32Array, color: string) => {
       ctx.strokeStyle = color;
       ctx.lineWidth = 1.3;
       ctx.beginPath();
-      const points = Math.min(bins, width);
-      for (let point = 0; point < points; point++) {
-        const start = Math.floor((point * bins) / points);
-        const end = Math.max(start + 1, Math.floor(((point + 1) * bins) / points));
+      for (let pixel = 0; pixel <= plotWidth; pixel++) {
+        const startFrequency =
+          SPECTRUM_MIN_FREQUENCY *
+          Math.exp((pixel / plotWidth) * logFrequencyRange);
+        const endFrequency =
+          SPECTRUM_MIN_FREQUENCY *
+          Math.exp(
+            (Math.min(pixel + 1, plotWidth) / plotWidth) * logFrequencyRange,
+          );
+        const start = Math.max(
+          1,
+          Math.floor((startFrequency / sampleRate) * fftSize),
+        );
+        const end = Math.min(
+          bins - 1,
+          Math.max(start, Math.ceil((endFrequency / sampleRate) * fftSize)),
+        );
         let peakDb = minDb;
-        for (let k = start; k < end; k++) {
+        for (let k = start; k <= end; k++) {
           peakDb = Math.max(peakDb, Math.min(maxDb, spectrum[k]));
         }
-        const x = (point / (points - 1)) * width;
         const clampedDb = peakDb;
         const y = ((maxDb - clampedDb) / (maxDb - minDb)) * height;
-        if (point === 0) ctx.moveTo(x, y);
+        const x = plotLeft + pixel;
+        if (pixel === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
       ctx.stroke();
     };
 
-    if (visibleSpectrumTraces.input) drawSpectrum(inputSpectrum, TRACE_COLORS.input);
-    if (visibleSpectrumTraces.output) drawSpectrum(outputSpectrum, TRACE_COLORS.output);
-    if (visibleSpectrumTraces.error) drawSpectrum(errorSpectrum, TRACE_COLORS.error);
-  }, [inputSpectrum, outputSpectrum, errorSpectrum, visibleSpectrumTraces]);
+    if (visibleSpectrumTraces.input)
+      drawSpectrum(inputSpectrum, TRACE_COLORS.input);
+    if (visibleSpectrumTraces.output)
+      drawSpectrum(outputSpectrum, TRACE_COLORS.output);
+    if (visibleSpectrumTraces.error)
+      drawSpectrum(errorSpectrum, TRACE_COLORS.error);
+  }, [
+    inputSpectrum,
+    outputSpectrum,
+    errorSpectrum,
+    visibleSpectrumTraces,
+    sampleRate,
+  ]);
 
   const toggleTimeTrace = (trace: TraceKey) => {
-    setTraceVisibility((current) => {
-      const currentSource =
-        current.signalType === signalType && current.audioSource === audioSource;
-      const time = currentSource ? current.time : getDefaultTimeTraces(signalType);
+    setTimeTraceOverride((current) => {
+      const currentVisibility = current ?? defaultTimeTraces;
       return {
-        signalType,
-        audioSource,
-        time: { ...time, [trace]: !time[trace] },
-        spectrum: currentSource ? current.spectrum : getDefaultSpectrumTraces(),
+        ...currentVisibility,
+        [trace]: !currentVisibility[trace],
       };
     });
   };
   const toggleSpectrumTrace = (trace: TraceKey) => {
-    setTraceVisibility((current) => {
-      const currentSource =
-        current.signalType === signalType && current.audioSource === audioSource;
-      const spectrum = currentSource ? current.spectrum : getDefaultSpectrumTraces();
-      return {
-        signalType,
-        audioSource,
-        time: currentSource ? current.time : getDefaultTimeTraces(signalType),
-        spectrum: { ...spectrum, [trace]: !spectrum[trace] },
-      };
-    });
+    setVisibleSpectrumTraces((current) => ({
+      ...current,
+      [trace]: !current[trace],
+    }));
   };
 
   return (
@@ -261,7 +315,11 @@ export function Graphs({
           </h3>
         </div>
         <TraceLegend
-          labels={{ input: "Vstup x(n)", output: "Výstup y(n)", error: "Chyba e(n)" }}
+          labels={{
+            input: "Vstup x(n)",
+            output: "Výstup y(n)",
+            error: "Chyba x(n)-y(n)",
+          }}
           visible={visibleTimeTraces}
           onToggle={toggleTimeTrace}
         />
@@ -275,7 +333,8 @@ export function Graphs({
 
       <div>
         <h3 className="graphs-section__title">
-          Frekvenční oblast (0 – {Math.round(sampleRate / 2)} Hz, FFT v dBFS)
+          Spektrální analýza (logaritmická osa, {SPECTRUM_MIN_FREQUENCY} –{" "}
+          {SPECTRUM_MAX_FREQUENCY} Hz, dBFS)
         </h3>
         <TraceLegend
           labels={{

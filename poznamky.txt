@@ -21,11 +21,6 @@ Sjednoceni BlockSchema a Settings
 ///30.11
 presunout svg yvlast a soupnout settings do BlockDiagram
 
-//
-jak funguje updated
-jak funguje loadAudioFromUrl
-jak funguje updateParams? ... nemuze by lastDither = "rpdf", if(updated.ditherType && ...type !== "none") lastDither = updated.ditherType
-
 
 normalizace wav souboru
 log osa grafu

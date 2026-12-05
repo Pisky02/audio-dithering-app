@@ -1,10 +1,11 @@
 import type { DecodedAudio } from "./audioLoader.ts";
-import {  generateWaveform } from "./core/waveformGenerator.ts";
-import { dither, type DitherType } from "./core/ditherGenerator.ts";
-import { quantize } from "./core/quantizer.ts";
-import { noiseShaping, type NoiseShapingType } from "./core/noiseShaper.ts";
+import {  generateWaveform } from "./blocks/waveformGenerator.ts";
+import { dither, type DitherType } from "./blocks/ditherGenerator.ts";
+import { quantize } from "./blocks/quantizer.ts";
+import { noiseShaping, type NoiseShapingType } from "./blocks/noiseShaper.ts";
 
 export type SignalType = "sine" | "square" | "triangle" | "example" | "upload";
+export type CalculationType = "basic" | "shaped-dither";
 
 export interface DspParameters {
   signalType: SignalType;
@@ -14,6 +15,7 @@ export interface DspParameters {
   bitDepth: number;
   ditherType: DitherType;
   noiseShapingType: NoiseShapingType;
+  calculationType: CalculationType;
 }
 
 export interface DspResult {
@@ -26,7 +28,7 @@ export interface DspResult {
   sampleRate: number;
 }
 
-const YIELD_INTERVAL = 32768;
+const YIELD_INTERVAL = 30000;
 
 export async function runSignalProcessor(
   params: DspParameters,
@@ -35,6 +37,7 @@ export async function runSignalProcessor(
   shouldCancel: () => boolean = () => false,
   cachedInputSpectrum?: Float32Array,
 ): Promise<DspResult | null> {
+
   const LSB = Math.pow(2, 1 - params.bitDepth); // krok kvantizace Q = 2^(1 - w)
 
   // 1. vstupní signál x(n) 
@@ -68,15 +71,17 @@ export async function runSignalProcessor(
   const error = new Float32Array(length);
   const errorHistory = [0, 0, 0]; // Historie chyb [e(n-1), e(n-2), e(n-3)] pro zpětnou vazbu noise shapingu
 
+
   for (let n = 0; n < length; n++) {
     const x = input[n];
     const feedback = noiseShaping(params.noiseShapingType, errorHistory);
     const u = x - feedback;
     const d = dither(params.ditherType, LSB);
     const y = quantize(u + d, LSB);
-
-    // Chyba kvantizéru uvnitř zpětnovazební smyčky
-    const eLoop = y - u;
+    
+    const eLoop = params.calculationType === "shaped-dither" 
+      ? y - u
+      : y - (u + d);
     errorHistory[2] = errorHistory[1];
     errorHistory[1] = errorHistory[0];
     errorHistory[0] = eLoop;
@@ -110,7 +115,6 @@ export async function runSignalProcessor(
     errorSpectrum,
   };
 }
-
 async function yieldToEventLoop(): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
 }

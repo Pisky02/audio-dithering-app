@@ -38,15 +38,10 @@
   font-family: inherit;
 }
 
-.is-dither-active .diagram-select--dither {
-  border-color: var(--dither-stroke);
-  color: var(--dither-label);
-  font-weight: 600;
-}
-
+.is-dither-active .diagram-select--dither,
 .is-ns-active .diagram-select--ns {
-  border-color: var(--ns-stroke);
-  color: #065f46;
+  border-color: var(--control-border-hover);
+  color: #1e293b;
   font-weight: 600;
 }
 

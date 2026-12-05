@@ -30,9 +30,15 @@
 .graphs-section__legend-toggle {
   padding: 0;
   border: 0;
+  border-radius: 3px;
   background: none;
   font: inherit;
   cursor: pointer;
+  transition: background-color 120ms ease, opacity 120ms ease;
+}
+
+.graphs-section__legend-toggle:hover {
+  background: var(--control-hover);
 }
 
 .graphs-section__legend-toggle[aria-pressed="false"] {
@@ -40,9 +46,8 @@
   text-decoration: line-through;
 }
 
-.graphs-section__legend-toggle:focus-visible {
-  outline: 2px solid #2563eb;
-  outline-offset: 2px;
+.graphs-section__legend-toggle:active {
+  background: var(--control-active);
 }
 
 .graphs-section__legend-item--input {

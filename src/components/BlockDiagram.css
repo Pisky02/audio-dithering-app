@@ -57,8 +57,8 @@ select.diagram-select {
   cursor: pointer;
 }
 
-.diagram-select:focus {
-  outline: 2px solid #2563eb;
+.diagram-select:hover {
+  background: var(--control-hover);
 }
 
 .block-diagram__controls {
@@ -96,5 +96,10 @@ select.diagram-select {
 }
 
 .block-diagram__btn:hover {
-  background: #e2e8f0;
+  background: var(--control-hover);
+  border-color: var(--control-border-hover);
+}
+
+.block-diagram__btn:active {
+  background: var(--control-active);
 }

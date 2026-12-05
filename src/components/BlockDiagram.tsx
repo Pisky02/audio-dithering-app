@@ -1,7 +1,7 @@
 import type { DspParameters } from "../audio/signalProcessor.ts";
 import { BlockDiagramSvg } from "./BlockDiagramSVG.tsx";
 import "./BlockDiagram.css";
-
+//import type { }
 interface BlockDiagramProps {
   params: DspParameters;
   uploadedFileName: string | null;
@@ -37,53 +37,64 @@ export function BlockDiagram({
     .filter(Boolean)
     .join(" ");
 
-    const isGenerated = ["sine", "square", "triangle"].includes(params.signalType);
+  const isGenerated = ["sine", "square", "triangle"].includes(
+    params.signalType,
+  );
   return (
     <section className="block-diagram">
       <div className="block-diagram__header">
         <h2 className="block-diagram__title">Blokové schéma</h2>
         <span className="block-diagram__hint">
-          Parametry lze měnit přímo v blocích; kliknutím na d(n) nebo H(z) větev
+          Parametry lze měnit přímo v blocích, kliknutím na d(n) nebo H(z) větev
           zapnete/vypnete.
         </span>
       </div>
 
       <BlockDiagramSvg
-              signalType={params.signalType}
-              ditherType={params.ditherType}
-              noiseShapingType={params.noiseShapingType}
-              bitDepth={params.bitDepth}
-              uploadedFileName={uploadedFileName}
-              className={svgClasses}
-              onChange={onChange}
-              onToggleDither={onToggleDither}
-              onToggleNoiseShaping={onToggleNoiseShaping}
+        diagramType={params.calculationType}
+        signalType={params.signalType}
+        ditherType={params.ditherType}
+        noiseShapingType={params.noiseShapingType}
+        bitDepth={params.bitDepth}
+        uploadedFileName={uploadedFileName}
+        className={svgClasses}
+        onChange={onChange}
+        onToggleDither={onToggleDither}
+        onToggleNoiseShaping={onToggleNoiseShaping}
       />
 
       <div className="block-diagram__controls">
         {isGenerated && (
           <div className="block-diagram__row">
             <label className="block-diagram__field">
-              <span>Frekvence: <strong>{params.frequency} Hz</strong></span>
+              <span>
+                Frekvence: <strong>{params.frequency} Hz</strong>
+              </span>
               <input
                 type="range"
                 min={50}
                 max={2000}
                 step={10}
                 value={params.frequency}
-                onChange={(e) => onChange({ frequency: Number(e.target.value) })}
+                onChange={(e) =>
+                  onChange({ frequency: Number(e.target.value) })
+                }
               />
             </label>
 
             <label className="block-diagram__field">
-              <span>Amplituda: <strong>{params.amplitude.toFixed(2)}</strong></span>
+              <span>
+                Amplituda: <strong>{params.amplitude.toFixed(2)}</strong>
+              </span>
               <input
                 type="range"
                 min={0.01}
                 max={1}
                 step={0.01}
                 value={params.amplitude}
-                onChange={(e) => onChange({ amplitude: Number(e.target.value) })}
+                onChange={(e) =>
+                  onChange({ amplitude: Number(e.target.value) })
+                }
               />
             </label>
           </div>
@@ -100,7 +111,9 @@ export function BlockDiagram({
               }}
             />
             {uploadedFileName && (
-              <span className="block-diagram__file-name">Načteno: {uploadedFileName}</span>
+              <span className="block-diagram__file-name">
+                Načteno: {uploadedFileName}
+              </span>
             )}
           </div>
         )}

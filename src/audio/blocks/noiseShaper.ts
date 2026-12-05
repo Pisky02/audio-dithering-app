@@ -15,7 +15,7 @@ export function noiseShaping(
   switch (type) {
     case "first-order":
       // H(z) = z^-1  =>  NTF(z) = 1 - z^-1
-      return e1;
+      return e1; 
 
     case "second-order":
       // H(z) = 2z^-1 - z^-2  =>  NTF(z) = (1 - z^-1)^2
